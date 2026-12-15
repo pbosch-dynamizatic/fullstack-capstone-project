@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { urlConfig } from '../../config';
+import { useAppContext } from '../../context/AuthContext';
 import './RegisterPage.css';
 
 function RegisterPage() {
@@ -8,8 +11,53 @@ function RegisterPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
+    // Task 4 (Step 1): Include a state for error message.
+    const [showerr, setShowerr] = useState('');
+
+    // Task 5 (Step 1): Create a local variable for navigate and setIsLoggedIn.
+    const navigate = useNavigate();
+    const { setIsLoggedIn } = useAppContext();
+
     const handleRegister = async () => {
-        console.log("Register invoked");
+        try {
+            // Step 1: API call
+            const response = await fetch(`${urlConfig.backendUrl}/api/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'content-type': 'application/json',
+                },
+                body: JSON.stringify({
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: password
+                })
+            });
+
+            // Task 1 (Step 2): Access data coming from fetch API
+            const json = await response.json();
+
+            // Task 2 (Step 2): Set user details in session storage
+            if (json.authtoken) {
+                sessionStorage.setItem('auth-token', json.authtoken);
+                sessionStorage.setItem('name', firstName);
+                sessionStorage.setItem('email', json.email);
+
+                // Task 3 (Step 2): Set the state of user to logged in
+                setIsLoggedIn(true);
+
+                // Task 4 (Step 2): Navigate to the MainPage after logging in
+                navigate('/app');
+            }
+
+            // Task 5 (Step 2): Set an error message if the registration fails.
+            if (json.error) {
+                setShowerr(json.error);
+            }
+        } catch (e) {
+            console.log("Error fetching details: " + e.message);
+            setShowerr(e.message);
+        }
     };
 
     return (
@@ -18,6 +66,9 @@ function RegisterPage() {
                 <div className="col-md-6 col-lg-4">
                     <div className="register-card p-4 border rounded">
                         <h2 className="text-center mb-4 font-weight-bold">Register</h2>
+
+                        {/* Task 6 (Step 2): Display error message to end user */}
+                        <div className="text-danger">{showerr}</div>
 
                         <div className="mb-4">
                             <label htmlFor="firstName" className="form-label">FirstName</label><br />

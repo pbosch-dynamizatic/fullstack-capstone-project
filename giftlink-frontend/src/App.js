@@ -8,13 +8,19 @@ import './App.css';
 import Navbar from './components/Navbar/Navbar';
 import SearchPage from './components/SearchPage/SearchPage';
 import DetailsPage from './components/DetailsPage/DetailsPage';
+import { Link } from 'react-router-dom';
+
 function App() {
     return (
         <>
             <Navbar>
                 <li className="nav-item">
+                    <a className="nav-link" href="/app">Gifts</a>
+                </li>
+                <li className="nav-item">
                     <Link className="nav-link" to="/app/search">Search</Link>
                 </li>
+
             </Navbar>
 
             <Routes>
